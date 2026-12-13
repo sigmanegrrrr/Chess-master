@@ -63,6 +63,97 @@ input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(-
 footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.square{font-size:clamp(27px,10vw,58px)}}
 @media(max-width:450px){main{padding:0 10px}.card{padding:12px}.form-grid{grid-template-columns:1fr}}
+
+/* ChessLab visual upgrade */
+:root{
+ --bg:#0d120f;--panel:#171f19;--panel2:#202b22;--line:#344438;
+ --green:#83b65a;--green2:#b5dc78;--text:#f4f7f0;--muted:#aab6a8;
+ --light:#f0edda;--dark:#78965a;
+}
+body{
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(104,145,73,.12),transparent 38%),
+  radial-gradient(ellipse at 100% 20%,rgba(57,92,62,.10),transparent 35%),var(--bg);
+ letter-spacing:.05px;
+}
+header{
+ background:rgba(19,27,21,.94);backdrop-filter:blur(14px);
+ border-bottom:1px solid rgba(151,183,137,.16);
+ box-shadow:0 8px 30px #0003;
+}
+.logo{font-size:23px;letter-spacing:2px}
+.logo:before{content:"♞";display:inline-grid;place-items:center;width:34px;height:34px;
+ margin-right:9px;border-radius:10px;background:#2c3d2c;color:#c6e69b;font-size:23px;vertical-align:middle}
+nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+nav button:hover{transform:translateY(-1px)}
+main{max-width:1320px;margin:34px auto}
+.hero{padding:8px 2px 18px}
+.hero h1{letter-spacing:-1.1px;font-size:clamp(28px,4vw,40px)}
+.hero p{font-size:15px;max-width:650px}
+.card{
+ background:linear-gradient(145deg,rgba(29,39,31,.98),rgba(21,29,23,.98));
+ border:1px solid rgba(160,187,145,.19);border-radius:16px;
+ box-shadow:0 16px 42px #0003,inset 0 1px 0 #ffffff08;
+ padding:20px;
+}
+.layout{grid-template-columns:minmax(300px, min(58vw,700px)) minmax(280px,1fr);gap:22px}
+.board-head{padding:2px 1px 14px}
+.board-head strong{font-size:17px;letter-spacing:.1px}
+.pill{background:linear-gradient(135deg,#354e2e,#263c27);color:#d9f3b4;
+ border:1px solid #6f9951;border-radius:30px;padding:6px 11px;letter-spacing:.8px}
+.board{
+ border:5px solid #263329;border-radius:11px;
+ box-shadow:0 14px 34px #0006,0 0 0 1px #ffffff12;
+}
+.square{font-size:clamp(30px,6.8vw,72px);transition:filter .12s ease}
+.square:hover{filter:brightness(1.06)}
+.square.light{background:#eeedd8}
+.square.dark{background:#78965a}
+.square.selected{background:#c5d85b!important}
+.square.last{background:#c8d66c}
+.square .piece{
+ position:relative;z-index:1;transform:translateY(-1px);
+ font-family:"DejaVu Sans","Noto Sans Symbols 2","Segoe UI Symbol",serif;
+ line-height:1;filter:drop-shadow(0 2px 1px #0004);
+}
+.square .piece.white{color:#fffdf4;text-shadow:0 1px 1px #555,0 3px 4px #0006}
+.square .piece.black{color:#161b17;text-shadow:0 1px 1px #ffffff55}
+.square .coord{font-size:11px;font-weight:700;opacity:.68}
+.controls{gap:9px;margin-top:16px}
+button.action{padding:12px 17px;border-radius:9px;box-shadow:0 3px 0 #496b36;transition:transform .15s,filter .15s}
+button.action:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button.secondary{box-shadow:none;background:#29352b;border-color:#3c4b3d}
+.status{background:linear-gradient(135deg,#263329,#202a22);border-color:#3b4b3c;border-radius:10px}
+.info h2{font-size:22px;letter-spacing:-.3px}
+.tags{gap:8px}
+.tag{border-radius:8px;padding:9px 13px;transition:all .15s}
+.tag:hover{border-color:#83b65a}
+.tag.active{background:#30482b;color:#e2f5c8;box-shadow:inset 0 0 0 1px #83b65a}
+input,select,textarea{border-radius:9px;background:#202a22;border-color:#3a493c}
+input:focus,select:focus,textarea:focus{outline:2px solid #83b65a55;border-color:#83b65a}
+.puzzle-item{padding:13px 10px;border-radius:8px;border-bottom-color:#344137;transition:background .15s}
+.puzzle-item:hover{background:#28352a}
+.stats{gap:12px}
+.stat{background:linear-gradient(145deg,#202a22,#18211b);border-color:#354538;border-radius:12px}
+.stat strong{font-size:27px}
+.tile{border-radius:12px;padding:19px;transition:transform .18s,border-color .18s}
+.tile:hover{transform:translateY(-3px);border-color:#83b65a}
+footer{padding:42px 15px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ main{margin:22px auto}
+}
+@media(max-width:520px){
+ header{padding:12px 14px}
+ nav{gap:3px}
+ nav button{padding:8px 9px;font-size:12px}
+ .card{padding:13px}
+ .board{border-width:3px}
+ .square{font-size:clamp(27px,10vw,55px)}
+ .stats{gap:7px}
+ .stat{padding:11px 6px}
+}
+
 </style>
 </head>
 <body>
@@ -89,6 +180,7 @@ footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
           <span class="pill" id="difficulty">LEICHT</span>
         </div>
         <div class="board" id="board" aria-label="Interaktives Schachbrett"></div>
+        <p class="note" style="margin:9px 2px 0">Tipp: Wähle eine Figur und anschließend das Zielfeld. Markierte Felder zeigen mögliche Züge.</p>
         <div class="controls">
           <button class="action" onclick="hint()">Hinweis</button>
           <button class="action secondary" onclick="resetPuzzle()">Neustart</button>
@@ -119,6 +211,14 @@ footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
       <div class="stat"><strong id="solved">0</strong><small>Gelöst</small></div>
       <div class="stat"><strong id="points">0</strong><small>Punkte</small></div>
       <div class="stat"><strong id="level">1</strong><small>Level</small></div>
+    </div>
+    <div class="status" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px">
+        <strong>Dein Trainingsfortschritt</strong><span id="progress-label">0 / 10 Aufgaben</span>
+      </div>
+      <div style="height:8px;background:#111a13;border-radius:20px;overflow:hidden;margin-top:9px">
+        <div id="progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#79a94f,#c2df78);border-radius:20px;transition:width .25s"></div>
+      </div>
     </div>
   </section>
 
@@ -182,7 +282,7 @@ function clickSquare(sq){if(!game||finished||game.isGameOver())return;const piec
 function hint(){const p=puzzles[current];const from=p.solution.slice(0,2);document.getElementById("status").textContent="Hinweis: Untersuche die Figur auf "+from+". Suche nach Schachgeboten, Schlagzügen und direkten Drohungen.";}
 function resetPuzzle(){loadPuzzle(current);}
 function nextPuzzle(){loadPuzzle(current+1);}
-function updateStats(){document.getElementById("solved").textContent=solved;document.getElementById("points").textContent=points;document.getElementById("level").textContent=Math.floor(points/500)+1;}
+function updateStats(){document.getElementById("solved").textContent=solved;document.getElementById("points").textContent=points;document.getElementById("level").textContent=Math.floor(points/500)+1;const pct=Math.min(100,solved*10);const bar=document.getElementById("progress-bar");const label=document.getElementById("progress-label");if(bar)bar.style.width=pct+"%";if(label)label.textContent=Math.min(solved,10)+" / 10 Aufgaben";}
 function saveProgress(){try{localStorage.setItem("chesslab_progress",JSON.stringify({solved,points}));}catch(e){}}
 try{const progress=JSON.parse(localStorage.getItem("chesslab_progress")||"{}");solved=Number.isFinite(progress.solved)?progress.solved:0;points=Number.isFinite(progress.points)?progress.points:0;}catch(e){solved=0;points=0;}
 function filter(category,button){filterCategory=category;document.querySelectorAll("#categories .tag").forEach(x=>x.classList.remove("active"));button.classList.add("active");renderList();}

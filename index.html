@@ -1,357 +1,201 @@
+from pathlib import Path
 
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHESS MASTER</title>
+<title>ChessLab – Schachtraining</title>
 <script type="module">
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 window.Chess = Chess;
 window.dispatchEvent(new Event("chess-ready"));
 </script>
 <style>
-:root {
-  --bg:#101210;
-  --panel:#191d1a;
-  --panel2:#222822;
-  --green:#81b64c;
-  --text:#f2f4f1;
-  --muted:#929b91;
-}
+:root{--bg:#111411;--panel:#1b211c;--panel2:#252d26;--line:#354137;--green:#81b64c;--green2:#a3c95b;--text:#f4f6f1;--muted:#a3ada2;--light:#eeeed2;--dark:#779556}
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;
-}
-header{
- height:70px;padding:0 5%;
- display:flex;align-items:center;justify-content:space-between;
- border-bottom:1px solid #303830;
- background:#151915;
-}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--green)}
-nav{display:flex;gap:25px}
-nav a{color:#c6ccc4;text-decoration:none;font-size:14px;cursor:pointer}
-nav a:hover{color:var(--green)}
-.container{max-width:1250px;margin:35px auto;padding:0 20px}
-.hero{margin-bottom:30px}
-.hero h1{font-size:34px;margin-bottom:8px}
-.hero p{color:var(--muted)}
-.layout{
- display:grid;grid-template-columns:minmax(300px,650px) minmax(260px,1fr);
- gap:25px;align-items:start;
-}
-.card{
- background:var(--panel);border:1px solid #303830;
- border-radius:12px;padding:20px;
-}
-.board{
- display:grid;grid-template-columns:repeat(8,1fr);
- width:100%;aspect-ratio:1;border-radius:5px;overflow:hidden;
-}
-.square{
- border:0;padding:0;display:flex;align-items:center;
- justify-content:center;position:relative;cursor:pointer;
- font-family:"DejaVu Sans",serif;
- font-size:clamp(25px,6vw,65px);
-}
-.light{background:#eeeed2}
-.dark{background:#769656}
-.square.selected{background:#baca44}
-.square.target:after{
- content:"";position:absolute;width:25%;height:25%;
- border-radius:50%;background:#293e2a99;
-}
-.square.capture:after{
- content:"";position:absolute;inset:3px;
- border:5px solid #293e2a99;border-radius:50%;
-}
-.white-piece{color:#fff;text-shadow:1px 2px 3px #333}
-.black-piece{color:#171717}
-.controls{display:flex;gap:10px;margin-top:15px}
-button{
- background:var(--green);border:0;border-radius:7px;
- padding:11px 16px;font-weight:bold;cursor:pointer;color:#14200e;
-}
-button.secondary{background:var(--panel2);color:white}
-button:hover{filter:brightness(1.12)}
-.info h2{margin-top:0;font-size:22px}
-.info p{color:var(--muted);line-height:1.6}
-.status{
- background:var(--panel2);padding:13px;border-radius:7px;
- margin:15px 0;font-size:14px;
-}
-.categories{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
-.category{
- background:var(--panel2);color:white;border:1px solid #394139;
- padding:9px 12px;border-radius:6px;cursor:pointer;
-}
-.category.active{background:#34572a;border-color:var(--green)}
-input{
- width:100%;background:var(--panel2);border:1px solid #394139;
- padding:12px;color:white;border-radius:7px;margin:10px 0;
-}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:25px}
-.stat{background:var(--panel);padding:16px;border-radius:9px;text-align:center}
-.stat strong{display:block;font-size:24px;color:var(--green)}
-.stat small{color:var(--muted)}
-.list{margin-top:25px}
-.puzzle-item{
- display:flex;justify-content:space-between;align-items:center;
- padding:14px;border-bottom:1px solid #303830;cursor:pointer;
-}
-.puzzle-item:hover{background:var(--panel2)}
-.tag{font-size:11px;color:var(--green)}
-footer{text-align:center;padding:35px;color:var(--muted)}
-@media(max-width:800px){
- .layout{grid-template-columns:1fr}
- nav{gap:10px}nav a{font-size:12px}
- .hero h1{font-size:26px}
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{height:auto;min-height:68px;padding:14px max(20px,calc((100% - 1250px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;background:#171d18;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:1.5px;white-space:nowrap}.logo span{color:var(--green)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.tab{background:transparent;color:#dce4d9;border:0;padding:10px 12px;border-radius:7px;cursor:pointer;font-weight:700}
+nav button:hover,.tab.active{background:#2b382b;color:#b9df7a}
+main{max-width:1250px;margin:28px auto;padding:0 18px}
+.hero{margin-bottom:22px}.hero h1{font-size:clamp(25px,4vw,36px);margin:0 0 7px}.hero p{color:var(--muted);margin:0;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(280px,650px) minmax(260px,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.pill{font-size:11px;font-weight:900;letter-spacing:.7px;color:#d8f0b5;background:#31452b;padding:6px 9px;border-radius:20px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:7px;overflow:hidden;user-select:none}
+.square{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,7vw,68px);line-height:1}
+.square.light{background:var(--light)}.square.dark{background:var(--dark)}
+.square.selected{background:#baca44!important}
+.square.last{background:#cdd76a}
+.square .piece.white{color:#fff;text-shadow:1px 2px 3px #333}
+.square .piece.black{color:#171717}
+.square .coord{position:absolute;font:10px Arial,sans-serif;opacity:.72;left:4px;top:3px;color:#263024}
+.square .file{left:auto;top:auto;right:4px;bottom:3px}
+.square .dot{position:absolute;width:25%;height:25%;border-radius:50%;background:#243d2790}
+.square .ring{position:absolute;inset:4px;border:5px solid #243d2790;border-radius:50%}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+button.action{background:var(--green);color:#17210f;border:0;border-radius:7px;padding:11px 15px;font-weight:800;cursor:pointer}
+button.action:hover{background:var(--green2)}
+button.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;line-height:1.5;font-size:14px}
+h2{font-size:20px;margin:0 0 12px}.muted{color:var(--muted);line-height:1.55}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.tag{border:1px solid var(--line);background:var(--panel2);color:#e8eee4;padding:8px 11px;border-radius:7px;cursor:pointer}
+.tag.active{background:#34572a;border-color:var(--green)}
+label{display:block;color:#dce4d9;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);padding:11px;color:white;border-radius:7px;font:inherit}
+.puzzle-list{margin-top:10px;max-height:300px;overflow:auto}
+.puzzle-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 9px;border-bottom:1px solid var(--line);cursor:pointer}
+.puzzle-item:hover{background:var(--panel2)}.puzzle-item small{display:block;color:var(--muted);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:9px;text-align:center}
+.stat strong{display:block;color:var(--green2);font-size:24px}.stat small{color:var(--muted)}
+.page{display:none}.page.active{display:block}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer}
+.tile:hover{border-color:var(--green)}.tile h3{margin:0 0 6px}.tile p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.moves{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.move-chip{background:#2a342b;padding:5px 8px;border-radius:5px;font:13px monospace}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.square{font-size:clamp(27px,10vw,58px)}}
+@media(max-width:450px){main{padding:0 10px}.card{padding:12px}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">CHESS<span>MASTER</span></div>
- <nav>
-  <a onclick="showPage('training')">Training</a>
-  <a onclick="showPage('openings')">Eröffnungen</a>
-  <a onclick="showPage('library')">Bibliothek</a>
-  <a onclick="showPage('analysis')">Analyse</a>
- </nav>
+  <div class="logo">CHESS<span>LAB</span></div>
+  <nav>
+    <button onclick="showPage('training')">Training</button>
+    <button onclick="showPage('library')">Bibliothek</button>
+    <button onclick="showPage('add')">Aufgabe hinzufügen</button>
+    <button onclick="showPage('about')">Über ChessLab</button>
+  </nav>
 </header>
-
-<main class="container">
- <section class="hero">
-  <h1>Werde ein besserer Schachspieler.</h1>
-  <p>Trainiere Taktik, lerne Eröffnungen und verbessere dein Spiel.</p>
- </section>
-
- <div class="layout">
-  <section class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center">
-    <strong id="puzzle-title">Taktiktraining</strong>
-    <span class="tag" id="difficulty">MITTEL</span>
-   </div>
-   <div class="board" id="board"></div>
-   <div class="controls">
-    <button onclick="hint()">Hinweis</button>
-    <button class="secondary" onclick="resetPuzzle()">Neustart</button>
-    <button class="secondary" onclick="nextPuzzle()">Nächste Aufgabe →</button>
-   </div>
-   <div class="status" id="status">Lade Schachbrett...</div>
+<main>
+  <section class="hero">
+    <h1>Trainiere wie ein Schachprofi.</h1>
+    <p>Taktik, Mattaufgaben, Endspiele und eigene Schachstellungen – alles an einem Ort.</p>
   </section>
 
-  <aside class="card info">
-   <h2 id="side-title">Deine Aufgabe</h2>
-   <p id="description">Finde den besten Zug. Achte auf die Stellung und berechne die möglichen Antworten deines Gegners.</p>
-   <div class="categories" id="categories">
-    <button class="category active" onclick="filter('Alle',this)">Alle</button>
-    <button class="category" onclick="filter('Matt',this)">Matt</button>
-    <button class="category" onclick="filter('Taktik',this)">Taktik</button>
-    <button class="category" onclick="filter('Endspiel',this)">Endspiel</button>
-   </div>
-   <div class="status">
-    <div>Deine Farbe: <strong id="color">Weiß</strong></div>
-    <div style="margin-top:8px">Zug: <strong id="turn">1</strong></div>
-   </div>
-   <h3>Aufgabenbibliothek</h3>
-   <input id="search" placeholder="Aufgabe suchen..." oninput="renderList()">
-   <div id="puzzle-list"></div>
-  </aside>
- </div>
+  <section id="training" class="page active">
+    <div class="layout">
+      <section class="card">
+        <div class="board-head">
+          <strong id="puzzle-title">Matt in einem Zug</strong>
+          <span class="pill" id="difficulty">LEICHT</span>
+        </div>
+        <div class="board" id="board" aria-label="Interaktives Schachbrett"></div>
+        <div class="controls">
+          <button class="action" onclick="hint()">Hinweis</button>
+          <button class="action secondary" onclick="resetPuzzle()">Neustart</button>
+          <button class="action secondary" onclick="nextPuzzle()">Nächste Aufgabe →</button>
+        </div>
+        <div class="status" id="status" aria-live="polite">Lade Schachbrett …</div>
+        <div class="moves" id="moves"></div>
+      </section>
+      <aside class="card">
+        <h2 id="side-title">Deine Aufgabe</h2>
+        <p class="muted" id="description">Finde den besten Zug. Prüfe, welche Möglichkeiten dein Gegner hat.</p>
+        <div class="tags" id="categories">
+          <button class="tag active" onclick="filter('Alle',this)">Alle</button>
+          <button class="tag" onclick="filter('Matt',this)">Matt</button>
+          <button class="tag" onclick="filter('Taktik',this)">Taktik</button>
+          <button class="tag" onclick="filter('Endspiel',this)">Endspiel</button>
+        </div>
+        <div class="status">
+          <div>Am Zug: <strong id="color">Weiß</strong></div>
+          <div style="margin-top:7px">Zugnummer: <strong id="turn">1</strong></div>
+        </div>
+        <label for="search">Aufgaben suchen</label>
+        <input id="search" placeholder="z. B. Matt, Gabel, Zentrum …" oninput="renderList()">
+        <div class="puzzle-list" id="puzzle-list"></div>
+      </aside>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong id="solved">0</strong><small>Gelöst</small></div>
+      <div class="stat"><strong id="points">0</strong><small>Punkte</small></div>
+      <div class="stat"><strong id="level">1</strong><small>Level</small></div>
+    </div>
+  </section>
 
- <div class="stats">
-  <div class="stat"><strong id="solved">0</strong><small>Gelöst</small></div>
-  <div class="stat"><strong id="points">0</strong><small>Punkte</small></div>
-  <div class="stat"><strong id="level">1</strong><small>Level</small></div>
- </div>
+  <section id="library" class="page">
+    <div class="card">
+      <h2>Aufgabenbibliothek</h2>
+      <p class="muted">Wähle einen Trainingsbereich. Die Beispielsammlung kann später durch eigene, gemeinfreie oder lizenzierte Aufgaben erweitert werden.</p>
+      <div class="library-grid">
+        <div class="tile" onclick="chooseCategory('Matt')"><h3>♚ Mattaufgaben</h3><p>Matt in einem, zwei oder mehreren Zügen.</p></div>
+        <div class="tile" onclick="chooseCategory('Taktik')"><h3>⚡ Taktik</h3><p>Gabeln, Fesselungen, Spieße und Abzüge.</p></div>
+        <div class="tile" onclick="chooseCategory('Endspiel')"><h3>♙ Endspiele</h3><p>König, Bauern und grundlegende Endspielideen.</p></div>
+        <div class="tile" onclick="showPage('add')"><h3>＋ Eigene Aufgaben</h3><p>Importiere eigene FEN-Stellungen mit Lösung.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="add" class="page">
+    <div class="card">
+      <h2>Eigene Aufgabe hinzufügen</h2>
+      <p class="muted">Füge eine FEN-Stellung und den Lösungszug im UCI-Format ein. Beispiel: g6g7. Die Stellung und der Zug werden vor dem Speichern geprüft.</p>
+      <label for="new-title">Titel</label><input id="new-title" placeholder="z. B. Matt in einem Zug">
+      <div class="form-grid">
+        <div><label for="new-category">Kategorie</label><select id="new-category"><option>Matt</option><option>Taktik</option><option>Endspiel</option></select></div>
+        <div><label for="new-difficulty">Schwierigkeit</label><select id="new-difficulty"><option>ANFÄNGER</option><option>LEICHT</option><option>MITTEL</option><option>SCHWER</option></select></div>
+      </div>
+      <label for="new-fen">FEN</label><input id="new-fen" placeholder="7k/8/5KQ1/8/8/8/8/8 w - - 0 1">
+      <label for="new-solution">Lösungszug (UCI)</label><input id="new-solution" placeholder="g6g7">
+      <label for="new-description">Aufgabenbeschreibung</label><input id="new-description" placeholder="Weiß ist am Zug. Finde den Mattzug.">
+      <label for="new-explanation">Erklärung nach dem Lösen</label><textarea id="new-explanation" rows="3" placeholder="Erkläre die Idee des Zuges …"></textarea>
+      <div class="controls"><button class="action" onclick="addPuzzle()">Aufgabe speichern</button></div>
+      <p class="note">Hinweis: Eigene Aufgaben werden in diesem Browser gespeichert. Verwende nur Inhalte, die du selbst erstellt hast oder für die du eine Nutzungserlaubnis hast.</p>
+      <div class="status" id="add-status">Noch keine Aufgabe hinzugefügt.</div>
+    </div>
+  </section>
+
+  <section id="about" class="page">
+    <div class="card">
+      <h2>Über ChessLab</h2>
+      <p class="muted">ChessLab ist eine Trainingsoberfläche mit interaktivem Schachbrett, Aufgabenfiltern, Fortschrittsanzeige und einem Formular für eigene Stellungen.</p>
+      <h3>Quellen und Inhalte</h3>
+      <p class="muted">Das Projekt enthält Beispielaufgaben und ist für eine erweiterbare Sammlung gedacht. Es ist keine vollständige Kopie von Chess.com und enthält nicht automatisch Aufgaben aus Büchern oder kostenpflichtigen Kursen.</p>
+      <p class="muted">Für eine große Bibliothek können später lizenzierte Aufgabenpakete, gemeinfreie Schachkompositionen und eigene PGN-/FEN-Sammlungen eingebunden werden.</p>
+    </div>
+  </section>
 </main>
-
-<footer>CHESS MASTER · Train. Think. Improve.</footer>
+<footer>CHESSLAB · Train. Think. Improve.</footer>
 
 <script>
-const pieces={
- w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
- b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
-};
-
-// Eigene Beispielaufgaben.
-// Eigene oder lizenzierte Aufgaben können hier ergänzt werden.
-const puzzles=[
- {
-  title:"Matt in einem Zug",
-  category:"Matt",
-  difficulty:"LEICHT",
-  fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
-  solution:["g6g7"],
-  explanation:"Die Dame zieht nach g7. Der schwarze König ist matt.",
-  description:"Weiß ist am Zug. Finde den entscheidenden Mattzug."
- },
- {
-  title:"König und Dame",
-  category:"Taktik",
-  difficulty:"LEICHT",
-  fen:"6k1/5ppp/8/8/8/5Q2/5PPP/6K1 w - - 0 1",
-  solution:["f3a8"],
-  explanation:"Die Dame kann den schwarzen König nicht unmittelbar mattsetzen. Diese Aufgabe dient als freie Analyseposition.",
-  description:"Untersuche die Stellung und finde einen starken Damenzug."
- },
- {
-  title:"Grundstellung",
-  category:"Taktik",
-  difficulty:"ANFÄNGER",
-  fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-  solution:["e2e4"],
-  explanation:"e4 kontrolliert das Zentrum und öffnet Linien für die Figuren.",
-  description:"Welcher Zug kontrolliert sofort das Zentrum?"
- }
+const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
+const starter=[
+ {title:"Matt in einem Zug",category:"Matt",difficulty:"LEICHT",fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",solution:"g6g7",explanation:"Die Dame zieht nach g7. Der schwarze König kann dem Schach nicht entkommen.",description:"Weiß ist am Zug. Finde den entscheidenden Mattzug."},
+ {title:"Zentrum öffnen",category:"Taktik",difficulty:"ANFÄNGER",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",solution:"e2e4",explanation:"e4 besetzt das Zentrum und öffnet Linien für Läufer und Dame.",description:"Welcher klassische Anfangszug beansprucht sofort das Zentrum?"}
 ];
-
-let game=null;
-let current=0;
-let selected=null;
-let solved=0;
-let points=0;
-let filterCategory="Alle";
-let attempts=0;
-let finished=false;
-
-function init(){
- if(!window.Chess){setTimeout(init,100);return;}
- game=new Chess();
- loadPuzzle(0);
- renderList();
-}
-window.addEventListener("chess-ready",init);
-
-function loadPuzzle(i){
- current=(i+puzzles.length)%puzzles.length;
- const p=puzzles[current];
- game.load(p.fen);
- selected=null;
- attempts=0;
- finished=false;
- document.getElementById("puzzle-title").textContent=p.title;
- document.getElementById("difficulty").textContent=p.difficulty;
- document.getElementById("description").textContent=p.description;
- document.getElementById("side-title").textContent=p.category;
- document.getElementById("status").textContent="Finde den besten Zug!";
- document.getElementById("color").textContent=game.turn()==="w"?"Weiß":"Schwarz";
- draw();
-}
-
-function draw(){
- const board=document.getElementById("board");
- board.innerHTML="";
- const rows=game.board();
- rows.forEach((row,r)=>{
-  row.forEach((piece,c)=>{
-   const sq=String.fromCharCode(97+c)+(8-r);
-   const div=document.createElement("button");
-   div.className="square "+((r+c)%2?"dark":"light");
-   if(selected===sq)div.classList.add("selected");
-   if(selected && game.moves({square:selected,verbose:true}).some(m=>m.to===sq)){
-    div.classList.add(piece?"capture":"target");
-   }
-   if(piece){
-    div.textContent=pieces[piece.color][piece.type];
-    div.classList.add(piece.color==="w"?"white-piece":"black-piece");
-   }
-   div.onclick=()=>clickSquare(sq);
-   board.appendChild(div);
-  });
- });
- document.getElementById("turn").textContent=game.turn()==="w"?"Weiß":"Schwarz";
-}
-
-function clickSquare(sq){
- if(!game||finished)return;
- const piece=game.get(sq);
- if(selected){
-  const from=selected;
-  selected=null;
-  try{
-   const move=game.move({from,to:sq,promotion:"q"});
-   if(move){
-    attempts++;
-    const uci=move.from+move.to+(move.promotion||"");
-    const puzzle=puzzles[current];
-    if(uci===puzzle.solution[0]){
-     finished=true;
-     solved++;
-     points+=100;
-     document.getElementById("status").textContent="Richtig! "+puzzle.explanation;
-     updateStats();
-    }else{
-     document.getElementById("status").textContent="Zug gespielt. Versuche es erneut oder starte die Aufgabe neu.";
-    }
-   }else if(piece&&piece.color===game.turn()){
-    selected=sq;
-   }
-  }catch(e){}
- }else if(piece&&piece.color===game.turn()){
-  selected=sq;
- }
- draw();
-}
-
-function hint(){
- const p=puzzles[current];
- document.getElementById("status").textContent=
- "Hinweis: Denke an "+p.category.toLowerCase()+" und suche nach dem stärksten Kandidatenzug.";
-}
-
-function resetPuzzle(){
- loadPuzzle(current);
-}
-
-function nextPuzzle(){
- loadPuzzle(current+1);
-}
-
-function updateStats(){
- document.getElementById("solved").textContent=solved;
- document.getElementById("points").textContent=points;
- document.getElementById("level").textContent=Math.floor(points/500)+1;
-}
-
-function filter(category,button){
- filterCategory=category;
- document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
- button.classList.add("active");
- renderList();
-}
-
-function renderList(){
- const list=document.getElementById("puzzle-list");
- const search=document.getElementById("search").value.toLowerCase();
- list.innerHTML="";
- puzzles.forEach((p,i)=>{
-  if(filterCategory!=="Alle"&&p.category!==filterCategory)return;
-  if(!p.title.toLowerCase().includes(search))return;
-  const item=document.createElement("div");
-  item.className="puzzle-item";
-  item.innerHTML="<span>"+p.title+"</span><span class='tag'>"+p.difficulty+"</span>";
-  item.onclick=()=>loadPuzzle(i);
-  list.appendChild(item);
- });
-}
-
-function showPage(page){
- const messages={
- training:"Taktiktraining",
- openings:"Eröffnungen – bald verfügbar",
- library:"Schachbibliothek – bald verfügbar",
- analysis:"Analyse – bald verfügbar"
- };
- document.getElementById("side-title").textContent=messages[page];
- if(page==="training")loadPuzzle(current);
- else document.getElementById("status").textContent=messages[page];
-}
+let puzzles=[...starter],game=null,current=0,selected=null,solved=0,points=0,finished=false,filterCategory="Alle",lastMove=null;
+function boot(){if(!window.Chess){setTimeout(boot,50);return;}game=new Chess();loadPuzzle(0);renderList();updateStats();}
+window.addEventListener("chess-ready",boot);
+function loadPuzzle(i){if(!game)return;current=(i+puzzles.length)%puzzles.length;const p=puzzles[current];try{game.load(p.fen);}catch(e){document.getElementById("status").textContent="Diese FEN-Stellung ist ungültig.";return;}selected=null;finished=false;lastMove=null;document.getElementById("puzzle-title").textContent=p.title;document.getElementById("difficulty").textContent=p.difficulty;document.getElementById("description").textContent=p.description;document.getElementById("side-title").textContent=p.category;document.getElementById("status").textContent="Finde den besten Zug!";draw();}
+function draw(){const board=document.getElementById("board");board.innerHTML="";const rows=game.board();rows.forEach((row,r)=>row.forEach((piece,c)=>{const sq="abcdefgh"[c]+(8-r),btn=document.createElement("button");btn.className="square "+((r+c)%2?"dark":"light");btn.setAttribute("aria-label",sq+(piece?", "+piece.color+" "+piece.type:""));if(selected===sq)btn.classList.add("selected");if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add("last");const moves=selected?game.moves({square:selected,verbose:true}):[];if(moves.some(m=>m.to===sq)){const marker=document.createElement("span");marker.className=piece?"ring":"dot";btn.appendChild(marker);}if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=glyph[piece.color][piece.type];btn.appendChild(span);}if(c===0){const coord=document.createElement("span");coord.className="coord";coord.textContent=8-r;btn.appendChild(coord);}if(r===7){const coord=document.createElement("span");coord.className="coord file";coord.textContent="abcdefgh"[c];btn.appendChild(coord);}btn.onclick=()=>clickSquare(sq);board.appendChild(btn);}));document.getElementById("color").textContent=game.turn()==="w"?"Weiß":"Schwarz";document.getElementById("turn").textContent=game.moveNumber();renderMoves();}
+function clickSquare(sq){if(!game||finished)return;const piece=game.get(sq);if(selected){const from=selected;try{const move=game.move({from,to:sq,promotion:"q"});if(move){lastMove={from:move.from,to:move.to};selected=null;const uci=move.from+move.to+(move.promotion||"");const p=puzzles[current];if(uci===p.solution){finished=true;solved++;points+=100;document.getElementById("status").textContent="Richtig! "+p.explanation;updateStats();}else{document.getElementById("status").textContent="Zug ausgeführt. Prüfe die Stellung oder starte neu.";}draw();return;}}catch(e){}if(piece&&piece.color===game.turn())selected=sq;else selected=null;}else if(piece&&piece.color===game.turn())selected=sq;draw();}
+function hint(){const p=puzzles[current];const move=p.solution;document.getElementById("status").textContent="Hinweis: Überlege, welche Drohung dein Zug erzeugt. Gesuchte Figur/Zielfeld: "+move.slice(2,4)+". (Der Hinweis verrät nicht die ganze Lösung.)";}
+function resetPuzzle(){loadPuzzle(current);}
+function nextPuzzle(){loadPuzzle(current+1);}
+function updateStats(){document.getElementById("solved").textContent=solved;document.getElementById("points").textContent=points;document.getElementById("level").textContent=Math.floor(points/500)+1;}
+function filter(category,button){filterCategory=category;document.querySelectorAll("#categories .tag").forEach(x=>x.classList.remove("active"));button.classList.add("active");renderList();}
+function renderList(){const list=document.getElementById("puzzle-list");if(!list)return;const search=(document.getElementById("search")?.value||"").toLowerCase();list.innerHTML="";puzzles.forEach((p,i)=>{if(filterCategory!=="Alle"&&p.category!==filterCategory)return;if(!(p.title+" "+p.category+" "+p.description).toLowerCase().includes(search))return;const item=document.createElement("div");item.className="puzzle-item";const left=document.createElement("div");left.innerHTML="<strong></strong><small></small>";left.querySelector("strong").textContent=p.title;left.querySelector("small").textContent=p.category;const right=document.createElement("span");right.className="pill";right.textContent=p.difficulty;item.append(left,right);item.onclick=()=>{showPage("training");loadPuzzle(i);};list.appendChild(item);});if(!list.children.length)list.textContent="Keine passenden Aufgaben gefunden.";}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="training")renderList();}
+function chooseCategory(cat){showPage("training");filterCategory=cat;document.querySelectorAll("#categories .tag").forEach(x=>{x.classList.toggle("active",x.textContent===cat);});renderList();const index=puzzles.findIndex(p=>p.category===cat);if(index>=0)loadPuzzle(index);}
+function renderMoves(){const el=document.getElementById("moves");if(!el)return;el.innerHTML="";game.history().forEach((m,i)=>{const s=document.createElement("span");s.className="move-chip";s.textContent=(i%2===0?Math.floor(i/2)+1+". ":"")+m;el.appendChild(s);});}
+function addPuzzle(){const title=document.getElementById("new-title").value.trim()||"Eigene Aufgabe";const category=document.getElementById("new-category").value;const difficulty=document.getElementById("new-difficulty").value;const fen=document.getElementById("new-fen").value.trim();const solution=document.getElementById("new-solution").value.trim().toLowerCase();const description=document.getElementById("new-description").value.trim()||"Finde den besten Zug.";const explanation=document.getElementById("new-explanation").value.trim()||"Gut gelöst!";const out=document.getElementById("add-status");try{const test=new Chess(fen);if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(solution))throw new Error("Bitte einen UCI-Zug wie g6g7 eingeben.");const from=solution.slice(0,2),to=solution.slice(2,4),promo=solution[4]||"q";const move=test.move({from,to,promotion:promo});if(!move)throw new Error("Der angegebene Lösungszug ist in dieser Stellung nicht legal.");puzzles.push({title,category,difficulty,fen,solution,description,explanation});saveCustom();renderList();out.textContent="Aufgabe erfolgreich hinzugefügt!";["new-title","new-fen","new-solution","new-description","new-explanation"].forEach(id=>document.getElementById(id).value="");}catch(e){out.textContent="Fehler: "+e.message;}}
+function saveCustom(){try{localStorage.setItem("chesslab_custom",JSON.stringify(puzzles.slice(starter.length)));}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem("chesslab_custom")||"[]");if(Array.isArray(saved))puzzles.push(...saved.filter(p=>p&&p.fen&&p.solution&&p.title));}catch(e){}
 </script>
 </body>
-</html>
+</html>'''
+
+path = Path("/mnt/data/chesslab.html")
+path.write_text(html, encoding="utf-8")
+print(f"HTML-Datei erstellt: {path} ({len(html):,} Zeichen)")

@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -162,7 +160,8 @@ footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
       <p class="muted">ChessLab ist eine Trainingsoberfläche mit interaktivem Schachbrett, Aufgabenfiltern, Fortschrittsanzeige und einem Formular für eigene Stellungen.</p>
       <h3>Quellen und Inhalte</h3>
       <p class="muted">Das Projekt enthält Beispielaufgaben und ist für eine erweiterbare Sammlung gedacht. Es ist keine vollständige Kopie von Chess.com und enthält nicht automatisch Aufgaben aus Büchern oder kostenpflichtigen Kursen.</p>
-      <p class="muted">Für eine große Bibliothek können später lizenzierte Aufgabenpakete, gemeinfreie Schachkompositionen und eigene PGN-/FEN-Sammlungen eingebunden werden.</p>
+      <p class="muted">Für eine große Bibliothek können später lizenzierte Aufgabenpakete, gemeinfreie Schachkompositionen und eigene PGN-/FEN-Sammlungen eingebunden werden. Eigene Aufgaben und dein Fortschritt werden lokal in diesem Browser gespeichert.</p>
+      <p class="muted">Die Schachregeln werden über chess.js von jsDelivr geladen. Deshalb benötigt das Spiel beim Öffnen eine Internetverbindung.</p>
     </div>
   </section>
 </main>
@@ -175,15 +174,17 @@ const starter=[
  {title:"Zentrum öffnen",category:"Taktik",difficulty:"ANFÄNGER",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",solution:"e2e4",explanation:"e4 besetzt das Zentrum und öffnet Linien für Läufer und Dame.",description:"Welcher klassische Anfangszug beansprucht sofort das Zentrum?"}
 ];
 let puzzles=[...starter],game=null,current=0,selected=null,solved=0,points=0,finished=false,filterCategory="Alle",lastMove=null;
-function boot(){if(!window.Chess){setTimeout(boot,50);return;}game=new Chess();loadPuzzle(0);renderList();updateStats();}
+function boot(){if(!window.Chess){setTimeout(()=>{if(!window.Chess){document.getElementById("status").textContent="Schachmodul konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.";}else boot();},1800);return;}game=new Chess();loadPuzzle(0);renderList();updateStats();}
 window.addEventListener("chess-ready",boot);
 function loadPuzzle(i){if(!game)return;current=(i+puzzles.length)%puzzles.length;const p=puzzles[current];try{game.load(p.fen);}catch(e){document.getElementById("status").textContent="Diese FEN-Stellung ist ungültig.";return;}selected=null;finished=false;lastMove=null;document.getElementById("puzzle-title").textContent=p.title;document.getElementById("difficulty").textContent=p.difficulty;document.getElementById("description").textContent=p.description;document.getElementById("side-title").textContent=p.category;document.getElementById("status").textContent="Finde den besten Zug!";draw();}
 function draw(){const board=document.getElementById("board");board.innerHTML="";const rows=game.board();rows.forEach((row,r)=>row.forEach((piece,c)=>{const sq="abcdefgh"[c]+(8-r),btn=document.createElement("button");btn.className="square "+((r+c)%2?"dark":"light");btn.setAttribute("aria-label",sq+(piece?", "+piece.color+" "+piece.type:""));if(selected===sq)btn.classList.add("selected");if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add("last");const moves=selected?game.moves({square:selected,verbose:true}):[];if(moves.some(m=>m.to===sq)){const marker=document.createElement("span");marker.className=piece?"ring":"dot";btn.appendChild(marker);}if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=glyph[piece.color][piece.type];btn.appendChild(span);}if(c===0){const coord=document.createElement("span");coord.className="coord";coord.textContent=8-r;btn.appendChild(coord);}if(r===7){const coord=document.createElement("span");coord.className="coord file";coord.textContent="abcdefgh"[c];btn.appendChild(coord);}btn.onclick=()=>clickSquare(sq);board.appendChild(btn);}));document.getElementById("color").textContent=game.turn()==="w"?"Weiß":"Schwarz";document.getElementById("turn").textContent=game.moveNumber();renderMoves();}
-function clickSquare(sq){if(!game||finished)return;const piece=game.get(sq);if(selected){const from=selected;try{const move=game.move({from,to:sq,promotion:"q"});if(move){lastMove={from:move.from,to:move.to};selected=null;const uci=move.from+move.to+(move.promotion||"");const p=puzzles[current];if(uci===p.solution){finished=true;solved++;points+=100;document.getElementById("status").textContent="Richtig! "+p.explanation;updateStats();}else{document.getElementById("status").textContent="Zug ausgeführt. Prüfe die Stellung oder starte neu.";}draw();return;}}catch(e){}if(piece&&piece.color===game.turn())selected=sq;else selected=null;}else if(piece&&piece.color===game.turn())selected=sq;draw();}
-function hint(){const p=puzzles[current];const move=p.solution;document.getElementById("status").textContent="Hinweis: Überlege, welche Drohung dein Zug erzeugt. Gesuchte Figur/Zielfeld: "+move.slice(2,4)+". (Der Hinweis verrät nicht die ganze Lösung.)";}
+function clickSquare(sq){if(!game||finished||game.isGameOver())return;const piece=game.get(sq);if(selected){const from=selected;try{const move=game.move({from,to:sq,promotion:"q"});if(move){lastMove={from:move.from,to:move.to};selected=null;const uci=move.from+move.to+(move.promotion||"");const p=puzzles[current];if(uci===p.solution){finished=true;solved++;points+=100;document.getElementById("status").textContent="Richtig! "+p.explanation;updateStats();saveProgress();}else{game.undo();lastMove=null;document.getElementById("status").textContent="Noch nicht richtig. Der Zug wurde zurückgenommen – versuche es erneut.";}draw();return;}}catch(e){}if(piece&&piece.color===game.turn())selected=sq;else selected=null;}else if(piece&&piece.color===game.turn())selected=sq;draw();}
+function hint(){const p=puzzles[current];const from=p.solution.slice(0,2);document.getElementById("status").textContent="Hinweis: Untersuche die Figur auf "+from+". Suche nach Schachgeboten, Schlagzügen und direkten Drohungen.";}
 function resetPuzzle(){loadPuzzle(current);}
 function nextPuzzle(){loadPuzzle(current+1);}
 function updateStats(){document.getElementById("solved").textContent=solved;document.getElementById("points").textContent=points;document.getElementById("level").textContent=Math.floor(points/500)+1;}
+function saveProgress(){try{localStorage.setItem("chesslab_progress",JSON.stringify({solved,points}));}catch(e){}}
+try{const progress=JSON.parse(localStorage.getItem("chesslab_progress")||"{}");solved=Number.isFinite(progress.solved)?progress.solved:0;points=Number.isFinite(progress.points)?progress.points:0;}catch(e){solved=0;points=0;}
 function filter(category,button){filterCategory=category;document.querySelectorAll("#categories .tag").forEach(x=>x.classList.remove("active"));button.classList.add("active");renderList();}
 function renderList(){const list=document.getElementById("puzzle-list");if(!list)return;const search=(document.getElementById("search")?.value||"").toLowerCase();list.innerHTML="";puzzles.forEach((p,i)=>{if(filterCategory!=="Alle"&&p.category!==filterCategory)return;if(!(p.title+" "+p.category+" "+p.description).toLowerCase().includes(search))return;const item=document.createElement("div");item.className="puzzle-item";const left=document.createElement("div");left.innerHTML="<strong></strong><small></small>";left.querySelector("strong").textContent=p.title;left.querySelector("small").textContent=p.category;const right=document.createElement("span");right.className="pill";right.textContent=p.difficulty;item.append(left,right);item.onclick=()=>{showPage("training");loadPuzzle(i);};list.appendChild(item);});if(!list.children.length)list.textContent="Keine passenden Aufgaben gefunden.";}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="training")renderList();}
@@ -194,8 +195,4 @@ function saveCustom(){try{localStorage.setItem("chesslab_custom",JSON.stringify(
 try{const saved=JSON.parse(localStorage.getItem("chesslab_custom")||"[]");if(Array.isArray(saved))puzzles.push(...saved.filter(p=>p&&p.fen&&p.solution&&p.title));}catch(e){}
 </script>
 </body>
-</html>'''
-
-path = Path("/mnt/data/chesslab.html")
-path.write_text(html, encoding="utf-8")
-print(f"HTML-Datei erstellt: {path} ({len(html):,} Zeichen)")
+</html>
